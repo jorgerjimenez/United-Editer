@@ -402,6 +402,11 @@ impl MoveFs for RealFs {
             // folder, e.g. a Linux share, can hold `IMG.JPG` and `img.jpg` side by side). The
             // check is symmetric: it must not depend on which spelling the file was created with.
             let (Some(dir), Some(name_a), Some(name_b)) = (b.parent(), a.file_name(), b.file_name()) else { return false };
+            // Only two case spellings of one name can be one file: `a.XMP` and `b.xmp` never are,
+            // even when size and time match (two sidecars written in the same clock tick).
+            if name_a.to_string_lossy().to_lowercase() != name_b.to_string_lossy().to_lowercase() {
+                return false;
+            }
             if a.parent() != Some(dir) || ma.len() != mb.len() || ma.modified().ok() != mb.modified().ok() {
                 return false;
             }
@@ -1393,8 +1398,15 @@ pub(crate) mod tests {
             let (lower, upper) = (dir.join("a.xmp"), dir.join("a.XMP"));
             assert!(RealFs.same_file(&lower, &upper), "{on_disk}: a.xmp vs a.XMP");
             assert!(RealFs.same_file(&upper, &lower), "{on_disk}: a.XMP vs a.xmp");
+            // Same size and the same modified time as `a`, so only the names can tell them apart
+            // (the time used to match only when both writes fell in one clock tick).
             std::fs::write(dir.join("b.xmp"), b"edits").unwrap();
-            assert!(!RealFs.same_file(&lower, &dir.join("b.xmp")), "different names stay different files");
+            let time = std::fs::metadata(dir.join(on_disk)).unwrap().modified().unwrap();
+            std::fs::File::options().write(true).open(dir.join("b.xmp")).unwrap().set_modified(time).unwrap();
+            for spelling in [&lower, &upper] {
+                assert!(!RealFs.same_file(spelling, &dir.join("b.xmp")), "{on_disk}: different names stay different files");
+                assert!(!RealFs.same_file(&dir.join("b.xmp"), spelling), "{on_disk}: different names stay different files");
+            }
         }
         std::fs::remove_dir_all(&dir).unwrap();
     }

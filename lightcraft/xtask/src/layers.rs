@@ -65,7 +65,6 @@ pub const TABLE: &[(&str, Class)] = &[
     // L6 apps and tooling
     ("lightcraft", Class::Exempt),
     ("cli", Class::Exempt),
-    ("web", Class::Exempt),
     ("xtask", Class::Exempt),
 ];
 
@@ -318,7 +317,7 @@ mod tests {
 
     #[test]
     fn apps_exempt() {
-        for app in ["lightcraft", "lightcraft-cli", "lightcraft-web", "lightcraft-xtask"] {
+        for app in ["lightcraft", "lightcraft-cli", "lightcraft-xtask"] {
             assert!(check(&[c(app, &[("egui", Normal, false), ("lightcraft-ui-egui", Normal, true)])]).is_empty());
         }
     }
