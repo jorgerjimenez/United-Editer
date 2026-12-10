@@ -45,7 +45,6 @@ mod screen_color;
 mod services;
 // Windows gets pen pressure from winit (WM_POINTER); the web runner has its own listener.
 #[cfg(any(target_os = "macos", target_os = "linux", test))]
-mod tablet;
 mod ui_state;
 mod window_frame;
 
@@ -227,12 +226,12 @@ fn main() -> eframe::Result {
         }
     }
 
-    // The display server to open the window on: Xwayland for a pen on Wayland, which gives this
-    // app no pen input (#639).
+    // The display server to open the window on (the pen-driven Xwayland switch went with the
+    // pen tablet crate, cut in United Editer).
     #[cfg(target_os = "linux")]
     let native_session = linux_libs::session_from_env(|name| std::env::var(name).ok());
     #[cfg(target_os = "linux")]
-    let session = tablet::display_session();
+    let session = native_session;
     // Preferences › Performance › Linux display server = X11: Xwayland on a Wayland session too,
     // where native file drops work (winit 0.30 has none on Wayland, #386). Only when Xwayland can
     // run the window ($DISPLAY set, X11 libraries installed); otherwise the session's own.
@@ -290,12 +289,6 @@ fn main() -> eframe::Result {
     #[cfg(target_os = "macos")]
     let apple_events = &apple_events;
 
-    // The macOS pen tablet monitor (installed once eframe created the app, see below); it lives
-    // until the event loop returns.
-    #[cfg(target_os = "macos")]
-    let tablet_monitor = std::cell::OnceCell::new();
-    #[cfg(target_os = "macos")]
-    let tablet_monitor = &tablet_monitor;
 
     // Read the displays' ICC profiles while the window opens (colour-managed canvas; `None`
     // where the platform has no reader).
@@ -361,10 +354,10 @@ fn main() -> eframe::Result {
             let mut services = services::native(automation);
             services.preset_store = presets;
             #[cfg(target_os = "linux")]
-            let display = tablet::DisplayKind::of(cc);
+            let display = linux_libs::DisplayKind::of(cc);
             #[cfg(target_os = "linux")]
             {
-                services.is_wayland = display == Some(tablet::DisplayKind::Wayland);
+                services.is_wayland = display == Some(linux_libs::DisplayKind::Wayland);
                 file_dialog_probe::start();
                 if services.is_wayland {
                     let var = |name| std::env::var(name).ok();
@@ -486,15 +479,8 @@ fn main() -> eframe::Result {
             // precise crosshair for painting tools while it is toggled on (#1758).
             app.services.caps_lock = caps_lock::service(cc);
             app.services.screen_pick = screen_color::service(cc, app.services.is_wayland);
-            // Tablet pressure/tilt/eraser (winit drops them): the macOS monitor and the X11 reader
-            // write into the stylus feed. The monitor goes in here, not before the event loop:
-            // AppKit's shared application only exists once winit created it (#759).
-            #[cfg(target_os = "macos")]
-            if let Some(monitor) = tablet::install_macos(&app.stylus.feed) {
-                let _ = tablet_monitor.set(monitor);
-            }
-            #[cfg(target_os = "linux")]
-            tablet::spawn_x11(&app.stylus.feed, display);
+            // Pen pressure on Windows needs nothing here: winit forwards WM_POINTER pressure as
+            // touch force. (The macOS/X11 tablet reader was cut in United Editer.)
             // Paths on the command line (Linux/Windows file associations, `photocraft a.psd`).
             app.open_paths(&files);
             if !unreadable_paths.is_empty() {

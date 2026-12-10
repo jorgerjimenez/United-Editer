@@ -16,6 +16,3 @@ workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 # corpus download checksums
 sha2 = { workspace = true }
-# precompressed web bundle (`cargo xtask web`); pure Rust
-flate2 = "1"
-brotli = { version = "8", default-features = false, features = ["std"] }

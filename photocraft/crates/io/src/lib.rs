@@ -19,9 +19,6 @@
 //! * OpenRaster (`.ora`) documents open and save with their layers, groups, blend modes,
 //!   opacity and visibility; see `ora`.
 //! * Krita (`.kra`) documents open as their merged composite; source layers are not imported.
-//! * Affinity documents (`.af`, `.afdesign`, `.afphoto`, `.afpub`) open natively
-//!   with no source save path, what isn't imported listed in the warnings; a file
-//!   whose native data can't be read opens as its embedded preview; see `affinity`.
 //! * Every other format goes through `photocraft-codecs` as a single layer
 //!   (depth and Gray/RGB/CMYK model preserved): a locked "Background" when the
 //!   image is opaque, a normal "Layer 0" when it has transparency.
@@ -33,7 +30,6 @@
 
 pub mod abr_map;
 mod adjust_map;
-pub mod affinity;
 pub mod annotations_map;
 pub mod blocks;
 mod channel_map;
@@ -118,10 +114,10 @@ pub struct ImportResult {
     pub document: Document,
     /// Human-readable notes about anything approximated or dropped.
     pub warnings: Vec<String>,
-    /// Save must not write back to an import-only source, such as Affinity or Paint.NET.
+    /// Save must not write back to an import-only source, such as Paint.NET or Krita.
     pub source_read_only: bool,
-    /// Only a stand-in picture of the file (an Affinity document whose native data couldn't be
-    /// read): Open shows it with its warning; Place and other auxiliary imports refuse it.
+    /// Only a stand-in picture of the file (no importer sets it since United Editer cut the
+    /// Affinity import): Open shows it with its warning; Place and other auxiliary imports refuse it.
     pub preview_only: bool,
 }
 
@@ -218,7 +214,7 @@ pub fn is_psd(bytes: &[u8]) -> bool {
     bytes.starts_with(b"8BPS")
 }
 
-/// Imports a file. PSD/PSB, Affinity containers and camera raws are detected by magic; everything
+/// Imports a file. PSD/PSB and camera raws are detected by magic; everything
 /// else is decoded with `photocraft-codecs`.
 pub fn import(name: &str, bytes: &[u8]) -> Result<ImportResult, IoError> {
     import_with_svg_group_depth(name, bytes, photocraft_doc::MAX_GROUP_DEPTH)
@@ -266,9 +262,6 @@ fn import_stages(name: &str, bytes: &[u8], ctl: &photocraft_raster::Interrupt, m
         document.name = name.to_string();
         text_import::prepare(&mut document);
         return Ok(ImportResult { document, warnings, source_read_only: false, preview_only: false });
-    }
-    if affinity::is_affinity(bytes) || affinity::has_extension(name) {
-        return affinity::import(name, bytes);
     }
     if ora::is_ora(bytes) || has_extension(name, "ora") {
         return ora::import(name, bytes, ctl);
@@ -347,9 +340,6 @@ fn export_stages(doc: &Document, name_or_ext: &str, opts: &ExportOptions, ctl: &
     let ext = extension(name_or_ext);
     if ext == "pdn" {
         return Err(IoError::Unsupported("PDN is import-only; save as .pcraft to preserve all layers and blend modes".into()));
-    }
-    if affinity::EXTENSIONS.contains(&ext.as_str()) {
-        return Err(IoError::Unsupported("Affinity export is not implemented; save a new PSD, PNG or .pcraft copy".into()));
     }
     if ext == "ora" {
         return ora::export(doc);

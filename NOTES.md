@@ -46,10 +46,24 @@ Windows CI run 41616878352 went green (build and test, both apps). Record:
       (about +15 % full-size CPU time); check in phase 2 when it should apply.
 - Gate met: Windows CI green, renders unchanged.
 
-**Next: cut list, approved 3 Nov, on its own branch (`phase-1/cuts`):** cut both web apps,
-the Affinity import (Jorge has no Affinity files) and the pen tablet crate (macOS/X11 only).
+**Cut list (approved 3 Nov), done 10 Dec on `phase-1/cuts`:** merged into `main` only once Windows CI is green.
 Keep geocoding, WASM plug-ins (frozen) and both MCP servers. AI crates (faces, segmentation,
 model fetch): decide later.
+
+- Web apps: `lightcraft-web`, `photocraft-web`, both `packaging/web`, `cargo xtask web` and
+  `cargo xtask wasm` (and their `ci` step), the `web`/`wasm-release` profiles, the web-only
+  workspace deps (wasm-bindgen, js-sys, web-sys), `docs/web.md`. Save for Web (`web_cmds`) is
+  an export feature and stays. Leftover `cfg(target_arch = "wasm32")` code: deferred cleanup.
+- Affinity: `photocraft-affinity` (and its fuzz crate), the io importer and its hooks, the
+  `.af*` extensions in Open/batch/CLI, its tests, corpus pins and book page. The generic
+  `source_read_only`/`preview_only` flags stay (Paint.NET and Krita use the first).
+- Pen tablet: `photocraft-tablet` and the app's `tablet.rs`. Windows pen pressure is unaffected
+  (winit forwards `WM_POINTER` pressure as touch force; tilt and rotation were already 0 on
+  Windows). The Linux-only `DisplayKind` moved to `linux_libs.rs`; the pen-driven Xwayland
+  switch is gone.
+- Upstream docs (READMEs, book, roadmaps) still mention these in places; tidy in the cleanup.
+
+**Next: phase 2 (raw file as an editable layer).**
 
 ## Logged for later phases
 
