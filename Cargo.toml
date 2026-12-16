@@ -5,6 +5,8 @@ resolver = "3"
 members = [
     "lightcraft/crates/*", "lightcraft/apps/*", "lightcraft/xtask",
     "photocraft/crates/*", "photocraft/apps/*", "photocraft/xtask",
+    # merged code (phase 2 on): crates that join the two engines
+    "united/crates/*",
 ]
 
 [workspace.package]
@@ -45,6 +47,9 @@ lightcraft-fetch = { path = "lightcraft/crates/fetch" }
 lightcraft-heif = { path = "lightcraft/crates/heif" }
 lightcraft-segment = { path = "lightcraft/crates/segment" }
 lightcraft-geocode = { path = "lightcraft/crates/geocode" }
+
+# --- United Editer ---
+united-rawlayer = { path = "united/crates/rawlayer" }
 
 # foundation
 thiserror = "2"

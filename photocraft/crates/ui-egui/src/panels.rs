@@ -2237,7 +2237,8 @@ fn layers(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                         LayerContent::Adjustment(_) | LayerContent::Fill(_) => "adjustment",
                         LayerContent::Text(_) => "type",
                         LayerContent::Shape(_) => "shape",
-                        LayerContent::Smart(_) => "smart",
+                        // Photoshop's kind filter has no raw kind: a raw layer is parametric like a smart object.
+                        LayerContent::Smart(_) | LayerContent::Raw(_) => "smart",
                         LayerContent::Group(_) => "",
                     };
                     if !filter.iter().any(|k| k == kind) {

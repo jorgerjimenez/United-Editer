@@ -11,5 +11,7 @@ workspace = true
 photocraft-geom = { workspace = true }
 photocraft-color = { workspace = true }
 photocraft-raster = { workspace = true }
+# United Editer: raw layers carry LightCraft's develop settings (pure data, no renderer)
+lightcraft-develop = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -27,6 +27,8 @@ pub fn kind_icon(content: &LayerContent) -> &'static str {
         LayerContent::Shape(_) => "pentagon",
         LayerContent::Smart(_) => "app-window",
         LayerContent::Raster(_) => "image",
+        // United Editer raw layer (placeholder glyph until the merged UI gets its own icon).
+        LayerContent::Raw(_) => "sun",
     }
 }
 
@@ -138,7 +140,8 @@ pub fn quick_actions(content: &LayerContent) -> &'static [(&'static str, &'stati
         ],
         LayerContent::Group(_) => &[("Ungroup Layers", "layer.ungroupLayers"), ("Convert to Smart Object", "layer.smartObjects.convertToSmartObject")],
         LayerContent::Fill(_) => &[("Rasterize Fill Content", "layer.rasterize.fillContent")],
-        LayerContent::Adjustment(_) => &[],
+        // Raw layers: Develop actions arrive with the Develop panel (phase 2).
+        LayerContent::Adjustment(_) | LayerContent::Raw(_) => &[],
     }
 }
 

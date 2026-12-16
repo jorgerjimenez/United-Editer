@@ -645,7 +645,8 @@ fn shift_layer(l: &mut Layer, dx: i32, dy: i32) {
         }
         LayerContent::Smart(sm) => shift_smart(sm, dx, dy),
         LayerContent::Group(g) => g.children.iter_mut().for_each(|c| shift_layer(c, dx, dy)),
-        LayerContent::Adjustment(_) | LayerContent::Fill(_) => {}
+        // Raw layers have no position of their own yet: see `layer_multi_cmds::shift_shown`.
+        LayerContent::Adjustment(_) | LayerContent::Fill(_) | LayerContent::Raw(_) => {}
     }
 }
 

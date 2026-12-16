@@ -11,7 +11,7 @@ D1–D16, risks, phases) lives in Jorge's "Unified editor — architecture decis
 - Build and test on Windows through GitHub Actions; the cloud sandbox only checks small things.
 - A session ends with the branch building and committed.
 
-## Where we are (10 Dec 2026)
+## Where we are (16 Dec 2026)
 
 **Phase 0 closed.** Baseline on Jorge's laptop (6D Mark II CR2s, medians): LightCraft 2048 px
 render 0.95 s CPU / 2.1 s GPU (GPU number includes device start-up per process); full-size
@@ -63,7 +63,46 @@ model fetch): decide later.
   switch is gone.
 - Upstream docs (READMEs, book, roadmaps) still mention these in places; tidy in the cleanup.
 
-**Next: phase 2 (raw file as an editable layer).**
+**Phase 2 (raw layer) started 16 Dec 2026** on `phase-2/raw-layer` (branched from PR #3's head,
+since `main` is still red until PR #3 merges). Gate (design record): Jorge's raw edited and
+exported in-app, matching LightCraft; R1 and R3 tested.
+
+Session 1 (16 Dec), the foundation:
+
+- [x] `LayerContent::Raw(RawLayer)` in `photocraft-doc` (`raw_layer.rs`): the original's path,
+      LightCraft's full `DevelopSettings` (with its process version), and a disposable render
+      cache with a key. Stored form `RawLayerRecord` has a format version (D11); newer formats
+      are refused, not misread. `photocraft-doc` now depends on `lightcraft-develop` (pure data).
+- [x] New crate `united/crates/rawlayer` (`united-rawlayer`): a private in-memory LightCraft
+      session used only as a renderer (XMP auto-write forced off; nothing is written beside
+      originals). `open`, `render`, `refresh` (re-renders only when the key changes),
+      `document` (a 16-bit ProPhoto document with one position-locked raw layer).
+- [x] Hand-over is 16-bit ProPhoto: both apps define it identically (ROMM, D50, gamma 1.8), and
+      PhotoCraft's own raw open already uses it. Interim until D6's scene-linear compositing
+      (R3); only `united-rawlayer` changes then.
+- [x] Parity test on a synthetic DNG: raw layer vs LightCraft's own 16-bit ProPhoto PNG export,
+      defaults and an edit: 0/65535 difference; checks the edit really changes the pixels.
+- [x] Every PhotoCraft path that matches layer kinds handles raw layers: compositing (cache,
+      like a Smart Object), proxies, `.pcraft` save/load (record only, cache rebuilt; test),
+      PSD export (written as pixels with a warning: PSD can't hold the settings), Layers panel
+      filter (counts as "smart"), properties icon (placeholder `sun`), no Quick Actions yet.
+      Moving: raw layers have no position parameter yet, so they are created position-locked
+      and the move paths leave them alone.
+- [x] Windows CI tests a third folder, `united`.
+
+Next sessions (phase 2):
+
+1. Open command: File ▸ Open of a raw gives a raw-layer document (today PhotoCraft develops it
+   to pixels); re-render on load; the derived-document rule (D3) for pixel layers.
+2. Golden check on Jorge's laptop: his 5 CR2s through the raw layer vs LightCraft's export.
+   Needs a small CLI entry; real files stay in `C:\UE`.
+3. Develop panel ported from LightCraft (sliders write the layer's settings; draft render while
+   dragging, full render after); busy indicator.
+4. Standalone `.dcp` profiles with batch apply; Lensfun data version per edit; auto-crop per crop
+   variant; dehaze port (logged below).
+5. R1 (retouching under 17 mm distortion correction) and R3 (blend modes in linear space) tests.
+6. Memory (D10): the full-size 16-bit cache is about 210 MB for a 26 MP CR2; render at view size
+   and spill to disk before this is used on real shoots.
 
 ## Logged for later phases
 

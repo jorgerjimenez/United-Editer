@@ -600,6 +600,16 @@ impl Ex {
             // Photoshop's) reopen the layer as that kind and discard the pixels. A shape stroke
             // (`vstk`) beside a vector mask makes a shape too; without one, Photoshop keeps it on
             // pixel layers, so it stays. A vector mask (`vmsk`/`vsms`, `vogk`) stays.
+            // A United Editer raw layer has no PSD form: it is written as its rendered pixels, and
+            // its develop settings stay in the native (.pcraft) file only.
+            LayerContent::Raw(r) => {
+                raw.retain(|(k, _)| !RASTER_STALE_KEYS.contains(&k) && !adjust_map::ADJUSTMENT_KEYS.contains(&k) && k != b"CgEd");
+                self.warnings.push(if r.cache.is_some() {
+                    format!("layer \"{}\": raw layer saved as pixels; its develop settings are kept only in the native file", l.name)
+                } else {
+                    format!("layer \"{}\": raw layer not rendered yet, saved empty; its develop settings are kept only in the native file", l.name)
+                });
+            }
             LayerContent::Raster(_) => {
                 let masked = l.vector_mask.is_some();
                 raw.retain(|(k, _)| !RASTER_STALE_KEYS.contains(&k) && !adjust_map::ADJUSTMENT_KEYS.contains(&k) && k != b"CgEd" && !(k == b"vstk" && masked));
@@ -988,6 +998,10 @@ impl Ex {
                 }
                 LayerContent::Smart(sm) => {
                     let r = self.record(l, extra, sm.cache.as_ref());
+                    self.records.push(r);
+                }
+                LayerContent::Raw(rl) => {
+                    let r = self.record(l, extra, rl.cache.as_ref());
                     self.records.push(r);
                 }
             }
