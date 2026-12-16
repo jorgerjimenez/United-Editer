@@ -7,18 +7,8 @@
 //!   normalised force (`POINTER_PEN_INFO::pressure / 1024`); egui-winit forwards it as
 //!   `egui::Event::Touch { force }` alongside the emulated pointer. [`Stylus::update`] reads it.
 //!   winit drops the pen's tilt and rotation, so those stay 0.
-//! - **Web**: eframe forwards touch force but not pen pointer events, so the web runner listens
-//!   to `pointerdown`/`pointermove` itself and writes `pressure`, `tiltX`, `tiltY`, `twist` and
-//!   the eraser button of `pointerType == "pen"` events into the [`StylusFeed`].
-//! - **macOS**: winit 0.30 drops `NSEvent` tablet data, so the desktop app installs an AppKit
-//!   local event monitor (the `photocraft-tablet` crate) that writes pressure, tilt, rotation and
-//!   the eraser end into the [`StylusFeed`] before winit handles each event.
-//! - **Linux X11**: the desktop app reads XInput2 raw valuator events on its own X connection
-//!   (`photocraft-tablet`, x11rb) and writes them into the [`StylusFeed`].
-//! - **Linux Wayland**: compositors give a pen only to clients that bind `zwp_tablet_v2`, which
-//!   winit doesn't (it would have to share winit's connection), so with a pen attached the
-//!   desktop app opens its window through Xwayland, which reports tablet valuators to the X11
-//!   reader. `PHOTOCRAFT_NATIVE_WAYLAND=1` keeps native Wayland, where the pen has no input.
+//! - United Editer is Windows-only: the web runner and the macOS/X11 tablet reader
+//!   (`photocraft-tablet`) that also wrote into the [`StylusFeed`] were cut.
 //!
 //! Preferences › Tools › Use Tablet Pressure off makes a pen paint like a mouse. Flipping the pen
 //! to its eraser end selects the Eraser tool and flipping back restores the previous tool, as in
