@@ -16,6 +16,7 @@ pub mod comps;
 pub mod effects;
 pub mod mode;
 pub mod pattern;
+pub mod raw_layer;
 pub mod slices;
 pub mod text;
 pub mod text_styles;
@@ -37,6 +38,7 @@ pub use effects::{
 };
 pub use mode::{ColorTable, Duotone, DuotoneInk, StackMode};
 pub use pattern::Pattern;
+pub use raw_layer::{RawLayer, RawLayerRecord, RawSource};
 pub use photocraft_color::{BlendMode, Color, ColorMode, PixelFormat, SampleType};
 pub use photocraft_geom::{Affine, Rect, Size};
 pub use photocraft_raster::Surface;
@@ -561,6 +563,8 @@ pub enum LayerContent {
     Text(TextLayer),
     Shape(ShapeLayer),
     Smart(SmartObject),
+    /// A camera raw developed live (United Editer D2): see [`raw_layer`].
+    Raw(Box<RawLayer>),
 }
 
 impl LayerContent {
@@ -573,6 +577,7 @@ impl LayerContent {
             LayerContent::Text(_) => "Type",
             LayerContent::Shape(_) => "Shape",
             LayerContent::Smart(_) => "Smart Object",
+            LayerContent::Raw(_) => "Raw",
         }
     }
 
@@ -697,6 +702,7 @@ impl Layer {
             LayerContent::Text(t) => t.cache.as_ref(),
             LayerContent::Shape(s) => s.cache.as_ref(),
             LayerContent::Smart(s) => s.cache.as_ref(),
+            LayerContent::Raw(r) => r.cache.as_ref(),
             _ => None,
         }
     }

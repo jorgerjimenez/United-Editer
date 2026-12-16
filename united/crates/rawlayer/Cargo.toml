@@ -1,0 +1,21 @@
+[package]
+name = "united-rawlayer"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "United Editer: raw layers in PhotoCraft documents, rendered by LightCraft's develop pipeline"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+lightcraft-engine = { workspace = true }
+lightcraft-pipeline = { workspace = true }
+photocraft-doc = { workspace = true }
+photocraft-cms = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+lightcraft-raw = { workspace = true }
+image = { workspace = true, features = ["png"] }

@@ -79,7 +79,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [lightcraft, photocraft]
+        # `united`: merged crates (phase 2 on) that join the two engines; tested, not built as an app yet
+        app: [lightcraft, photocraft, united]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

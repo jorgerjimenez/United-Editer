@@ -292,6 +292,11 @@ pub enum ContentM {
         #[serde(default)]
         live: Option<LiveShape>,
     },
+    /// United Editer raw layer: the versioned record only (source + develop settings). The
+    /// rendered cache is never saved; it is rebuilt from the record on open.
+    Raw {
+        record: photocraft_doc::RawLayerRecord,
+    },
     Smart {
         /// Shared source identity; older bundles did not record it.
         #[serde(default)]

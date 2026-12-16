@@ -153,6 +153,7 @@ fn layer_m(l: &Layer, sink: &mut dyn Sink) -> LayerM {
             stroke: s.stroke.clone(),
             live: s.live.clone(),
         },
+        LayerContent::Raw(r) => ContentM::Raw { record: r.to_record() },
         LayerContent::Smart(s) => ContentM::Smart {
             contents_id: Some(s.contents_id.0),
             source: match &s.source {
@@ -473,6 +474,9 @@ impl Loader<'_> {
                 cache: self.opt_surface(cache)?,
                 psd_raw: self.opt_blob(psd_raw)?,
             }),
+            ContentM::Raw { record } => LayerContent::Raw(Box::new(
+                photocraft_doc::RawLayer::from_record(record.clone()).map_err(FormatError::Unsupported)?,
+            )),
             ContentM::Smart { contents_id, source, transform, smart_filters, cache, psd_raw, filters_enabled, filter_mask, warp, stack_mode, perspective } => {
                 LayerContent::Smart(SmartObject {
                     contents_id: self.contents_id(*contents_id, source),
